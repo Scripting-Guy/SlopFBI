@@ -13,8 +13,6 @@ local c = w:CreateFolder("Evolving")
 
 local d = w:CreateFolder("Worlds")
 
-local e = w:CreateFolder("Misc")
-
 b:Toggle("Auto Walk",function(bool)
     getgenv().autoFarm = bool
     if bool then
@@ -55,17 +53,14 @@ d:Button("World 3",function()
     game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.WorldsRemoteEvent:FireServer('World 3')
 end)
 
-e:DestroyGui()
-
 -- Autowalk
 function doWalk()
     spawn(function()
         while getgenv().autoFarm do
-            local Event = game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.AddSpeedRemoteEvent
-            Event:FireServer()
+            game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.AddSpeedRemoteEvent:FireServer()
             task.wait()
         end
-    end)    
+    end)
 end
 
 -- Tp
@@ -79,11 +74,11 @@ function doWin()
             local character = player.Character or player.CharacterAdded:Wait()
             local rootPart = character:WaitForChild("HumanoidRootPart")
             if currentPlaceId == 83569851223739 then
-                rootPart.CFrame = CFrame.new(7981, 203, 480)
+                rootPart.CFrame = CFrame.new(7981, 213, 480)
             elseif currentPlaceId == 107654875426558 then
                 rootPart.CFrame = CFrame.new(11910.2919921875, 186.40879821777344, 971.6669921875)
             elseif currentPlaceId == 140544451091543 then
-                print("World 3")
+                rootPart.CFrame = CFrame.new(15790.2919921875, -52.08287811279297, -62.8326416015625)
             end
             task.wait(3)
         end
@@ -94,24 +89,48 @@ end
 function doRebirth()
     spawn(function()
         while getgenv().autoRebirth do
-            local Event = game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.RebirthRemoteEvent
-            Event:FireServer()
+            game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.RebirthRemoteEvent:FireServer()
             task.wait(5)
         end
-    end)    
+    end)
 end
 
 -- AutoEvolve
 function doEvolve()
     spawn(function()
         while getgenv().autoEvolve do
-            local Event = game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.EvolutionRemoteEvent
-            Event:FireServer({Action = "Evolve"})
+            game:GetService("ReplicatedStorage").Modules.Shared.RemoteEventService.EvolutionRemoteEvent:FireServer({Action = "Evolve"})
             task.wait(5)
         end
-    end)    
+    end)
 end
 
+-- Anti-afk
+local Players = game:GetService("Players")
+local VirtualUser = game:GetService("VirtualUser")
+
+local player = Players.LocalPlayer
+
+if getconnections then
+    for _, connection in ipairs(getconnections(player.Idled)) do
+        if connection.Disable then
+            connection:Disable()
+        elseif connection.Disconnect then
+            connection:Disconnect()
+        end
+    end
+else
+    player.Idled:Connect(function()
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new())
+    end)
+end
+
+-- Reload the script when you change worlds
 if queue_on_teleport then
+    task.wait(2)
     queue_on_teleport('loadstring(game:HttpGet("https://raw.githubusercontent.com/Scripting-Guy/SlopFBI/refs/heads/main/Speed%20Evolve.lua"))()')
 end
+
+-- Removes the gameplay paused notification
+game:GetService("GuiService"):SetGameplayPausedNotificationEnabled(false)
